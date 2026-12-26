@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#eeece6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Иммигрант">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Иммигрант</title>
+<style>
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); background: #eeece6; color: #0b0d0f; font: 400 17px/1.4 system-ui, -apple-system, sans-serif; -webkit-text-size-adjust: 100%; }
+main { width: 100%; max-width: 380px; text-align: center; } main > * + * { margin-top: 16px; } [hidden] { display: none !important; }
+img { width: 92px; height: 92px; border-radius: 21px; box-shadow: 0 1px 3px #0002, 0 10px 26px #0002; } h1 { font-size: 30px; line-height: 1.1; letter-spacing: -.03em; } p { color: #5a6166; }
+ol { list-style: none; padding: 4px 16px; background: #fff; border-radius: 24px; text-align: left; counter-reset: n; } li { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 0; counter-increment: n; } li + li { border-top: 1px solid #ecebe6; }
+li::before { content: counter(n); flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #0b0d0f; color: #fff; font: 600 14px/1 system-ui; } li span { flex: 1; } li small { display: block; color: #5a6166; font-size: 14px; } li svg { flex: none; width: 30px; height: 30px; fill: none; stroke: #0a7aff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } li svg.ink { stroke: #0b0d0f; }
+button { display: block; width: 100%; min-height: 54px; padding: 0 18px; border: 0; border-radius: 18px; background: #0b0d0f; color: #fff; font: 600 17px/1.2 system-ui; } button.quiet { background: none; color: #0b0d0f; min-height: 48px; } button:active { transform: scale(.98); }
+input { width: 100%; height: 54px; padding: 0 16px; border: 0; border-radius: 18px; background: #fff; font: 400 17px system-ui; text-align: center; }
+</style>
+</head>
+<body>
+<main id="wait"><img src="icon-192.png" alt=""><h1>Иммигрант</h1><p>Открываем…</p></main>
+<main id="ios" hidden><img src="icon-192.png" alt=""><h1>Иммигрант</h1><p>Поставьте значок на экран: приложение откроется одним касанием, даже без интернета.</p>
+  <ol>
+    <li><span>Нажмите «Поделиться»<small>Значок внизу экрана. Не видно: сначала три точки, потом «Поделиться»</small></span><svg viewBox="0 0 24 24"><path d="M12 15V3.500M8.200 7 12 3.300 15.800 7M7.500 10.500H6A1.500 1.500 0 0 0 4.500 12v7A1.500 1.500 0 0 0 6 20.500h12a1.500 1.500 0 0 0 1.500-1.500v-7a1.500 1.500 0 0 0-1.500-1.500h-1.500"/></svg></li>
+    <li><span>Выберите «На экран „Домой“»<small>Пункт ниже в списке, прокрутите</small></span><svg class="ink" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg></li>
+    <li><span>Нажмите «Добавить»<small>Переключатель «Открывать как веб-приложение» оставьте включённым</small></span></li>
+  </ol>
+  <button class="quiet" data-open>Открыть без установки</button></main>
+<main id="other" hidden><img src="icon-192.png" alt=""><h1>Откройте в Safari</h1><p id="how"></p><button data-copy>Скопировать ссылку</button><button class="quiet" data-open>Открыть здесь</button></main>
+<main id="droid" hidden><img src="icon-192.png" alt=""><h1>Иммигрант</h1><p>Поставьте значок на экран: приложение откроется одним касанием, даже без интернета.</p><button data-install>Установить</button><p id="menu" hidden>Откройте меню браузера, три точки, и выберите «Установить приложение» или «Добавить на главный экран».</p><button class="quiet" data-open>Открыть без установки</button></main>
+<main id="key" hidden><img src="icon-192.png" alt=""><h1>Вставьте ссылку</h1><p id="why">Ту, которую вам прислали. Понадобится один раз.</p><input id="link" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ссылка"><button data-paste>Вставить и открыть</button></main>
+<main id="bad" hidden><img src="icon-192.png" alt=""><h1>Не получилось</h1><p id="what"></p><button data-again>Попробовать ещё раз</button></main>
+<script>
+(() => {                                                                         // всё внутри: приложение пишется в эту же страницу, общих имён быть не должно
+/* Обёртка веб-версии: берёт ключ из ссылки, расшифровывает приложение прямо в телефоне и открывает его. Без ключа в файле app.bin виден только шум. */
+const $ = s => document.querySelector(s), KEY = 'im-key', ua = navigator.userAgent, own = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), droid = /Android/.test(ua), safari = ios && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA|FBAN|FBAV|Instagram|Telegram|WhatsApp|VKClient|Line\//.test(ua);
+const show = id => document.querySelectorAll('main').forEach(m => { m.hidden = m.id !== id; }), pick = t => (String(t).match(/(?:[#&]k=|^\s*)([\w-]{22})\s*$/) ?? [])[1], mem = { get() { try { return localStorage.getItem(KEY); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, v); } catch {} } };
+let key = pick(location.hash) ?? mem.get(), offer = null;
+const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const fail = t => { $('#what').textContent = t; show('bad'); };
+async function open() {
+  show('wait');
+  if (!window.DecompressionStream || !crypto.subtle) return fail(ios ? 'Обновите iPhone: нужна iOS 16.4 или новее. Настройки, Основные, Обновление ПО.' : 'Обновите браузер: этот слишком старый.');
+  let box; try { const r = await fetch('app.bin'); if (!r.ok) throw 0; box = new Uint8Array(await r.arrayBuffer()); } catch { return fail('Нет интернета. Он нужен только в первый раз.'); }
+  let html; try { const k = await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, ['decrypt']), gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.slice(0, 12) }, k, box.slice(12)); html = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+  catch { $('#why').textContent = 'Эта ссылка старая или скопирована не целиком. Попросите прислать её ещё раз.'; return show('key'); }
+  mem.set(key); history.replaceState(null, '', location.pathname + '#start'); document.open(); document.write(html); document.close();
+  document.addEventListener('touchstart', () => {}, { passive: true });          // без этого iPhone не показывает нажатие кнопок
+}
+function begin() {
+  if (!key) return show('key');
+  if (own || (!ios && !droid)) return open();                                    // уже установлено или компьютер: сразу к делу
+  history.replaceState(null, '', location.pathname + '#k=' + key);               // значок на экране iPhone запоминает адрес вместе с ключом
+  if (droid) { const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.webmanifest'; document.head.append(m); return show('droid'); }
+  if (safari) return show('ios');
+  $('#how').textContent = 'Значок на экран умеет ставить только Safari. Скопируйте ссылку, откройте Safari и вставьте её в строку адреса.'; show('other');
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; });
+addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if ('open' in d) open(); if ('again' in d) location.reload();
+  if ('copy' in d) { try { await navigator.clipboard.writeText(location.href); b.textContent = 'Скопировано'; } catch { prompt('Скопируйте ссылку', location.href); } }
+  if ('install' in d) { if (offer) offer.prompt(); else $('#menu').hidden = false; }
+  if ('paste' in d) { let t = $('#link').value; if (!t) try { t = await navigator.clipboard.readText(); } catch {} const k = pick(t); if (k) { key = k; open(); } else { $('#why').textContent = 'В ссылке нет ключа. Скопируйте её целиком, вместе с хвостом после решётки.'; $('#link').focus(); } }
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+begin();
+})();
+</script>
+</body>
+</html>
